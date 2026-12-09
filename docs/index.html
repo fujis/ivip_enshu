@@ -18,13 +18,12 @@
 
     <ul class="header">
     	<li><a href="#opencv">OpenCVについて</a></li>
-  		<li><a href="#download">OpenCVライブラリのダウンロード</a></li>
+  		<li><a href="#download">環境設定とサンプルプログラムの実行</a></li>
   		<li><a href="#sample">サンプルの実行</a></li>
   		<li><a href="#task1">演習課題1</a></li>
   		<li><a href="#task2">演習課題2</a></li>
       <li><a href="#task3">オプション課題</a></li>
   		<li><a href="#report">レポート</a></li>
-  		<li><a href="#note">注意事項</a></li>
   	</ul>
 
 
@@ -75,7 +74,7 @@
         <li>
           Windowsならば無料版のVisual Studio(Visual Studio Community)をインストールして，上記Visual Studioを使った演習に従って実行<br />
           <strong>(参考) <a href="text/how_to_install_visualstudiocommunity.pdf">無料版VisualStudioのインストール方法</a></strong><br />
-          サンプルプログラムのVSCommunity2022での実行はこちらで確認済み．最近(2025年11月11日)リリースされたばかりのVisual Studio 2026については未確認なので注意(VS2026で実行する場合は自己責任で)．
+          サンプルプログラムのVSCommunity2026での実行はこちらで確認済み．
         </li>
       </ul>
       <p>
@@ -145,15 +144,215 @@ int main(void)
       <a name="task1" id="task1"></a>
       <h2>演習課題1</h2>
       <p>
-        2026年度の課題について，演習回の前に更新します．
+        サンプルプログラムを変更し，以下の画像処理を実行せよ．
       </p>
- 
+      <ul>
+        <li>ソーベル(Sobel)フィルタによるエッジ検出画像の作成</li>
+        <li>エッジ検出パラメータ(マスクサイズ)を変更したときのエッジ画像の生成</li>
+        <li>2次微分によるエッジ検出(ラプラシアンフィルタ)とキャニー(Canny)アルゴリズムによるエッジ検出画像の生成</li>
+      </ul>
+      <p>
+        以下の画像(右クリックして「名前をつけてリンク先を保存」)に対して上記をすべて適用し，その結果を比べよ．<br />
+        <a href="image/lamp.png"><img src="image/lamp.png" alt="sample image" width="128" /></a>
+      </p>
+      <p>
+        <b>参考(OpenCVの関数)</b>
+        <pre class="code">Sobel(const Mat &src, Mat &dst, int ddepth, int dx, int dy, int ksize)</pre>
+        <p>
+          ソーベルフィルタで画像のエッジ検出を行う．
+          ddepthは出力画像のビット深度でCV_8UやCV_32Fなどを指定
+          (CV_32Fは浮動小数点数なので画面や画像として出力する際にはconvertScaleAbsでCV_8Uに変換すること)．
+          dx,dyはx,y方向の微分次数，ksizeはカーネルサイズ(マスクの大きさ，1以上の奇数)．
+        </p>
+        <pre class="code">Laplacian(const Mat &src, Mat &dst, int ddepth, int ksize)</pre>
+        <p>
+          ラプラシアンフィルタによるエッジ検出を行う．
+          ddepthは出力画像のビット深度，ksizeはカーネルサイズ(マスクの大きさ，1以上の奇数),
+        </p>
+        <pre class="code">Canny(const Mat &src, Mat &dst, double threshold1, double threshold2,
+      int apertureSize = 3, bool L2gradient = false)</pre>
+        <p>
+          キャニーアルゴリズム(参考:<a href="http://en.wikipedia.org/wiki/Canny_edge_detector">Canny edge detector(wikipedia)</a>)によるエッジ検出を行う．
+          キャニーアルゴリズムではガウシアンフィルタでノイズを減らした後，ソーベルフィルタでエッジ検出，細線化した後，
+          2つのヒステリシス(hysteresis)閾値を使って各画素がエッジかどうかを判断する．<br />
+          threshold1とthreshold2はヒステリシスで使う2つの閾値(LowとHigh)であり，aperturSizeはソーベルフィルタのカーネルサイズである．
+        </p>
+        <pre class="code">imwrite(const string &filename, const Mat &img, const vector&#060;int&#062; &#038;params=vector&#060;int&#062;())</pre>
+        <p>
+          画像をファイル保存する．filenameの拡張子(bmp,png,jpgなど)で画像フォーマットは決まる．
+          第3引数では保存パラメータとして，JPEGの品質，PNGの圧縮レベルなどを指定できるが，
+          何も指定しなければデフォルト値(JPEG:95,PNG:3)が使われる．
+        </p>
+        <p>
+          <strong>ヒント : </strong> エッジ画像に色が付いてしまっている場合は，
+          cvtColorを使ってグレイスケールに変換した後にエッジ抽出すればよい．
+        </p>
+      </p>
+
+  
 
   	  <a name="task2" id="task2"></a>
       <h2>演習課題2</h2>
       <p>
-        2026年度の課題について，演習回の前に更新します．
+		以下の画像の前景領域をGrabCut法を用いて抽出せよ．
+		そして，背景領域を黒く塗りつぶして，前景領域のみを表示した画像を生成し，
+		抽出された領域，反復処理回数による違いなどを考察せよ．
+		ただし，前景領域抽出のための初期シード領域は講義内でデモしたようなマウスで示すものではなく，
+		矩形領域を指定するものでよい(詳しくは参考のところを参照してほしい)．<br />
+        <br />
+        前景領域抽出用画像<br />
+        <a href="image/rcube.png"><img src="image/rcube.png" alt="sample image 1" width="256" /></a><br />
       </p>
+      <p>
+        <b>ヒント : </b> 矩形領域は最初は元画像を縮小したものを用いてみよう(元画像と同じだと背景初期シードがないことになりエラーとなる)．
+		余裕のある人はオプション課題にもあるようにマウスのD&Dで矩形領域を指定できるようにしてみよう．
+      </p>
+      <p>
+        <b>参考(OpenCVの関数)</b><br />
+		<ul>
+		  <li>グラフカット<br />
+            <pre class="code">void grabCut(const Mat& img, Mat& mask, Rect rect, Mat& bgdModel, Mat& fgdModel, int iterCount, int mode)</pre>
+            <p>
+    		  入力画像imgをグラフカット法で領域抽出して，その結果をマスク(mask)として返す．
+			  矩形領域rectはcv::Rect型の変数で指定する．例えば，元画像を上下左右に1ピクセルだけ小さくした領域は，
+		    </p>
+			<pre class="code">cv::Rect rect;
+rect.x = 1;  rect.y = 1;
+rect.width = img.cols-2;  rect.height = img.rows-2;</pre>
+			<p>
+			  と定義できる．
+            </p>
+			<p>
+			  bdgModelとfgdModelはgrabCut関数内部で一時的な配列として使われる変数であり，それぞれMat型で定義した変数を初期化しないで渡せばよい．
+			  iterCountでは講義で説明した処理全体を何回繰り返して処理するかの反復回数を指定するものである．
+			  最後のmodeにはGC_INIT_WITH_RECTかGC_INIT_WITH_MASKを指定する．矩形領域を用いる場合はGC_INIT_WITH_RECTでよい．
+			</p>
+      <p>
+        なお，grabCut関数を実行する前にマスク(mask)は入力画像と同じ大きさのグレイスケール画像(CV_8UC1)として定義し，
+        その全ピクセル値を以下のようにしてGC_BGD(下記参照)で初期化しておくこと．
+      </p>
+      <pre class="code">mask.setTo(Scalar::all(GC_BGD));</pre>
+		  </li>
+		  <li>バイナリマスクを用いた画像コピー<br />
+            <p>
+			  grabCut関数で得られたマスク(mask)の各ピクセルには以下の4つの値のいずれかが格納されている．
+			  <ul>
+				  <li>GC_BGD : 背景ピクセル(=0)</li>
+				  <li>GC_FGD : 前景ピクセル(=1)</li>
+				  <li>GC_PR_BGD : 背景の可能性のあるピクセル(=2)</li>
+				  <li>GC_PR_FGD : 前景の可能性のあるピクセル(=3)</li>
+			  </ul>
+		    </p>
+		    <p>
+			  マスクを用いて前景領域のみを抜き出した画像(背景領域を黒にした画像)を得る場合は，
+			  単純にcv::MatのcopyTo関数の第二引数にマスクを指定すればよいが，
+			  copyTo関数で指定するマスクは0か1の値を持つバイナリマスクであり，
+			  grabCut関数で得られた4値を持つマスクはそのままでは使えない．
+            </p>
+			<p>
+			  バイナリマスクへの変換には論理演算を用いる．下記のように処理することでバイナリマスクへの変換が可能となる．
+            </p>
+			<pre class="code">mask = mask & 1;  // 各ピクセルで1と論理積をとる(値が0のピクセル以外は1になる)
+img.copyTo(dst, mask); // バイナリマスクを用いた前景画像の生成</pre>
+		  </li>
+	    </ul>
+      <p><br /></p>
+
+
+	  <a name="task3" id="task3"></a>
+      <h2>オプション課題(時間に余裕のある人用)</h2>
+      <p>
+        時間に余裕がある人は下記画像のように，前景及び背景の初期シードをマウスのドラッグ操作で指定できるようにしてみよう．
+		また，単純な矩形を初期値にした場合ではうまくいかない画像(画像処理でよく使われるLena画像など)を探して，
+    マウスによる指定を試してみよう．<br />
+    (Google colabratory + Pythonの環境だとマウスによる指定は難しいので，別途自身で用意したストロークを書いたマスク画像を使うのでもOK)
+        <br />
+        マウスでシードを指定した例<br />
+        <a href="image/grabcut_rcube.jpg"><img src="image/grabcut_rcube.jpg" alt="seed image" width="256" /></a><br />
+      </p>
+      <p>
+        <b>参考(OpenCVの関数)</b><br />
+        <ul>
+		  <li>マウスコールバック<br />
+             <pre class="code">void setMouseCallback(const string& winname, MouseCallback onMouse, void* userdata)</pre>
+             <p>
+			   マウスコールバック関数を指定する．マウスコールバック関数とは，winnameで指定したウィンドウ上で，
+			   何らかのマウス操作(クリックやドラッグ)をしたときに呼ばれる関数を指定する．
+		     </p>
+		     <p>
+			   引数onMouseに自分で作った関数の名前を指定すればよい．
+			   ただし，関数の形式(返値,引数など)は決まっている点には注意．
+			   以下にマウスコールバック関数の例を示す．
+             </p>
+			 <pre class="code">/*!
+ * マウスコールバック関数
+ * @param[in] event マウスイベントID:EVENT_LBUTTONDOWN,RBUTTONDOWN,LBUTTONUP,RBUTTONUP,MOUSEMOVE
+ * @param[in] x,y マウス座標
+ * @param[in] flags Shift,Ctrlなどの修飾キーの状態:EVENT_FLAG_CTRLKEY,SHIFTKEY
+ * @param[in] param ユーザーデータ
+ */
+void onMouse(int event, int x, int y, int flags, void* param)
+{
+	static int state = 0;
+	switch(event){
+	case EVENT_LBUTTONDOWN:
+		// マウス左ボタンが"押された"ときの処理をここに書く
+		// 引数x,yにはそのときのマウス座標が格納されている
+		・・・
+		state = 1;
+		break;
+	case EVENT_LBUTTONUP:
+		// マウス左ボタンが"離された"ときの処理をここに書く
+		・・・
+		state = 0;
+		break;
+	case EVENT_MOUSEMOVE:
+		// マウスが動いたときの処理をここに書く
+		// 注意としてドラッグ(ボタンを押したまま移動)時だけでなく，
+		// ボタンを押さないで動かした場合も呼ばれてるので，
+		// ドラッグを検出するためにここではstateというstatic変数を用いている．
+		if(state){
+			・・・
+		}
+		break;
+	}
+}</pre>
+           </li>
+        </ul>
+      </p>
+      <p>
+        <strong>ヒント : </strong> マウス座標によってマスクを変更するには，
+		circle関数などの図形描画関数を用いるとよい．
+		例えば，マウスでクリックした位置(x,y)を中心とした半径3ピクセルの領域を前景シードとするには，
+      </p>
+	  <pre class="code">circle(mask, Point(x,y), 3, GC_FGD, -1);</pre>
+	  <p>
+		とすればよい(背景シードの場合はGC_BGDを指定)．最後の引数を-1としているのは円の中身を指定した色で埋めるためである．
+		これをマウスクリック時やドラッグ時に指定する．
+	  </p>
+	  <p>
+        マウスで指定したシード領域を描画に反映させたい場合は，書くピクセル毎にマスクの値で値を変えてやればよい．
+		描画用の画像をimgとすると，
+      </p>
+	  <pre class="code">for(int j = 0; j < img.rows; ++j){
+	for(int i = 0; i < img.cols; ++i){
+		if(mask.at<uchar>(j, i) == GC_FGD){
+			img.at<cv::Vec3b>(j, i)[0] = cv::saturate_cast<uchar>(200);
+			img.at<cv::Vec3b>(j, i)[1] = cv::saturate_cast<uchar>(200);
+			img.at<cv::Vec3b>(j, i)[2] = cv::saturate_cast<uchar>(200);
+		}
+		else if(mask.at<uchar>(j, i) == GC_BGD){
+			img.at<cv::Vec3b>(j, i)[0] = cv::saturate_cast<uchar>(100);
+			img.at<cv::Vec3b>(j, i)[1] = cv::saturate_cast<uchar>(100);
+			img.at<cv::Vec3b>(j, i)[2] = cv::saturate_cast<uchar>(100);
+		}
+	}
+}</pre>
+	  <p>
+		とすると，前景シード領域を明るい灰色，背景シード領域を暗い灰色にしてくれる．
+	  </p>
+      <p><br /></p>
+
 
 
   	  <a name="report" id="report"></a>
@@ -170,7 +369,7 @@ int main(void)
       <p><br /></p>
 
 
-  	  <a name="note" id="note"></a>
+  	  <!--<a name="note" id="note"></a>
       <h2>注意事項</h2>
       <h4>C++インタフェースについて</h4>
       <p>
@@ -204,7 +403,7 @@ img = cv::imread("sample512.png", IMREAD_COLOR);</pre>
            その他 : テンプレートクラス化，演算子のオーバーロードなど．
          </li>
        </ul>
-      </p>
+      </p>-->
 
   	<div class="footer">
   	</div>
