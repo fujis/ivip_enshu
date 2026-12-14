@@ -1,0 +1,179 @@
+% !TEX program = lualatex
+% =====================================================================
+%  画像・映像情報処理 後半の実習レポート (2026年度) LaTeX版フォーマット
+%
+%  ・LuaLaTeX を推奨 (upLaTeX / pLaTeX + dvipdfmx でもコンパイル可能)
+%      ローカル : lualatex ivip_report.tex
+%      Overleaf : 左上のFile → 設定 → コンパイラ を「LuaLaTeX」にする
+%  ・課題名と項目の見出し(\Task, \Item, \Fieldの行)は，採点時に項目を自動で切り分けるのに使う．
+%    消したり，順番や [Q11:IMG] などの記号を変えたりしないこと．やっていない課題も見出しは残しておく．
+%  ・\guide{...} は記入例なので，消して自分の解答に書き換える．
+%  ・画像は \imgone / \imgtwo で，該当する項目の見出しの下に入れる．
+%    数は自由に増減してよい．画像ファイルはこのファイルと同じ場所に置く．
+% =====================================================================
+\RequirePackage{iftex}
+\ifpdftex
+  \errmessage{pdfLaTeX is not supported. Please use LuaLaTeX (Overleaf: Menu > Compiler > LuaLaTeX)}
+  \expandafter\stop
+\fi
+\ifptex % upLaTeX, pLaTeXの場合
+  \PassOptionsToPackage{dvipdfmx}{graphicx}
+  \PassOptionsToPackage{dvipdfmx}{xcolor}
+  \PassOptionsToPackage{dvipdfm}{geometry}
+\fi
+\documentclass[paper=a4,fontsize=10.5pt]{jlreq}
+\usepackage[top=20mm,bottom=22mm,left=20mm,right=20mm]{geometry}
+\usepackage{graphicx,xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{fvextra}
+
+% ---------- ここから様式の定義 (変更しないこと) ----------
+\definecolor{fieldbar}{RGB}{221,232,245}
+\definecolor{taskbar}{RGB}{31,78,121}
+\setlength{\fboxsep}{3pt}
+\newcommand{\Task}[2]{\par\bigskip\noindent
+  \colorbox{taskbar}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{white}{\large\sffamily\gtfamily #2}\hfill{\small\ttfamily [#1]}}}\par\nobreak}
+\newcommand{\Item}[2]{\par\bigskip\noindent{\large\sffamily\gtfamily #2}\hfill{\small\ttfamily\color{gray} [#1]}\par\nobreak}
+\newcommand{\Field}[2]{\par\medskip\noindent
+  \colorbox{fieldbar}{\makebox[\dimexpr\linewidth-2\fboxsep]{\strut{\sffamily\gtfamily ■ #2}\hfill{\small\ttfamily [#1]}}}%
+  \par\nobreak\smallskip}
+\newcommand{\EndMark}{\par\bigskip\noindent\hfill{\small\ttfamily [END]}\par}
+\newcommand{\guide}[1]{{\color{gray}【記入】#1}}
+% 画像の読み込み(ファイルがないときは枠だけ表示)
+\newcommand{\imgbox}[2]{\IfFileExists{#2}%
+  {\includegraphics[width=#1,height=80mm,keepaspectratio]{#2}}%
+  {\fbox{\parbox[c][25mm][c]{\dimexpr#1-4\fboxsep}{\centering\color{gray}\small\detokenize{#2}}}}}
+% 画像1枚 : \imgone{ファイル名}{説明}
+\newcommand{\imgone}[2]{\par\noindent{\centering\imgbox{0.48\linewidth}{#1}\par\nobreak{\small #2}\par}\medskip}
+% 画像2枚を横に並べる : \imgtwo{ファイル名1}{説明1}{ファイル名2}{説明2}
+\newcommand{\imgtwo}[4]{\par\noindent
+  \begin{minipage}[t]{0.49\linewidth}\centering\imgbox{0.96\linewidth}{#1}\par{\small #2}\end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\centering\imgbox{0.96\linewidth}{#3}\par{\small #4}\end{minipage}\par\medskip}
+% ソースコード(UTF-8で保存したもの)の読み込み : \codefile{ファイル名}
+\newcommand{\codefile}[1]{\par\noindent{\small\ttfamily\detokenize{#1}}\par
+  \VerbatimInput[breaklines,breakanywhere,fontsize=\footnotesize,tabsize=4]{#1}}
+% figure, table環境を使っても別の項目に移動しないようにする
+\let\origfigure\figure \let\endorigfigure\endfigure
+\renewenvironment{figure}[1][]{\origfigure[H]}{\endorigfigure}
+\let\origtable\table \let\endorigtable\endtable
+\renewenvironment{table}[1][]{\origtable[H]}{\endorigtable}
+\pagestyle{plain}
+% ---------- ここまで様式の定義 ----------
+
+% ===== 学籍番号と氏名 =====
+\newcommand{\StudentID}{\guide{学籍番号(9桁)}}
+\newcommand{\StudentName}{\guide{氏名}}
+
+\begin{document}
+\begin{center}
+  {\Large\sffamily\gtfamily 画像・映像情報処理　後半の実習レポート}
+\end{center}
+\Field{ID:NUM}{学籍番号}
+\StudentID
+\Field{ID:NAME}{氏名}
+\StudentName
+
+% =====================================================================
+\Task{TASK1}{演習課題1　エッジ検出}
+
+\Field{Q10:ORG}{元画像}
+\imgone{lamp.png}{元画像}
+
+% ---------------------------------------------------------------------
+\Item{Q11}{1-1　ソーベル(Sobel)フィルタによるエッジ検出}
+
+\Field{Q11:IMG}{1-1 処理結果の画像}
+\imgone{sobel.png}{ソーベルフィルタの結果}
+
+\Field{Q11:PRM}{1-1 手法・パラメータの説明}
+\guide{使った関数，パラメータの値，処理の手順など}
+
+\Field{Q11:DIS}{1-1 考察}
+\guide{結果に対する考察}
+
+% ---------------------------------------------------------------------
+\Item{Q12}{1-2　マスクサイズを変更したときのエッジ検出}
+
+\Field{Q12:IMG}{1-2 処理結果の画像}
+\imgtwo{sobel_a.png}{マスクサイズ: }{sobel_b.png}{マスクサイズ: }
+
+\Field{Q12:PRM}{1-2 手法・パラメータの説明}
+\guide{変更したマスクサイズの値，その他のパラメータなど}
+
+\Field{Q12:DIS}{1-2 考察}
+\guide{マスクサイズによる結果の違いについての考察}
+
+% ---------------------------------------------------------------------
+\Item{Q13}{1-3　ラプラシアンフィルタとキャニー(Canny)アルゴリズムによるエッジ検出}
+
+\Field{Q13:IMG}{1-3 処理結果の画像}
+\imgtwo{laplacian.png}{ラプラシアンフィルタ}{canny.png}{キャニーアルゴリズム}
+
+\Field{Q13:PRM}{1-3 手法・パラメータの説明}
+\guide{それぞれの手法で使った関数，パラメータの値など}
+
+\Field{Q13:DIS}{1-3 考察(1-1～1-3の手法の比較を含む)}
+\guide{それぞれの結果に対する考察と，ソーベル，ラプラシアン，キャニーの結果の比較}
+
+% =====================================================================
+\clearpage
+\Task{TASK2}{演習課題2　GrabCutによる前景領域の抽出}
+
+\Field{Q20:ORG}{元画像}
+\imgone{rcube.png}{元画像}
+
+% ---------------------------------------------------------------------
+\Item{Q21}{2-1　前景領域の抽出}
+
+\Field{Q21:IMG}{2-1 処理結果の画像}
+\imgone{grabcut.png}{前景領域のみを表示した画像}
+
+\Field{Q21:PRM}{2-1 手法・パラメータの説明}
+\guide{指定した矩形領域，反復回数，前景のみの画像の作り方など}
+
+\Field{Q21:DIS}{2-1 考察}
+\guide{抽出された領域についての考察}
+
+% ---------------------------------------------------------------------
+\Item{Q22}{2-2　反復処理回数による違い}
+
+\Field{Q22:IMG}{2-2 処理結果の画像}
+\imgtwo{grabcut_a.png}{反復回数: }{grabcut_b.png}{反復回数: }
+
+\Field{Q22:PRM}{2-2 手法・パラメータの説明}
+\guide{比較した反復回数，その他のパラメータなど}
+
+\Field{Q22:DIS}{2-2 考察}
+\guide{反復回数による結果の違いについての考察}
+
+% =====================================================================
+\clearpage
+\Task{TASK3}{オプション課題　マウスなどによるシード指定(やった人のみ)}
+% やっていない場合は，この課題の各項目は書き換えずにそのまま残しておく
+
+\Field{Q30:ORG}{元画像}
+\guide{使用した元画像}
+%\imgone{option_org.png}{元画像}
+
+\Field{Q30:IMG}{処理結果の画像}
+\guide{指定したシードが分かる画像と抽出結果の画像}
+%\imgtwo{option_seed.png}{指定したシード}{option_result.png}{抽出結果}
+
+\Field{Q30:PRM}{手法・パラメータの説明}
+\guide{シードの指定方法，パラメータの値など}
+
+\Field{Q30:DIS}{考察}
+\guide{結果に対する考察}
+
+% =====================================================================
+\clearpage
+\Task{TASK4}{ソースコード}
+
+\Field{SRC:CODE}{作成したコード}
+\guide{コードを載せる．ソースコードのファイルを一緒に提出する場合は「別ファイルで提出」と書く}
+% 下の行の先頭の%を消してファイル名を書き換えると，ファイルの中身がそのまま入る(文字コードはUTF-8)
+%\codefile{main.cpp}
+
+\EndMark % この行は消さないこと
+\end{document}
